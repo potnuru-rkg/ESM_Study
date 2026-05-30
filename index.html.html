@@ -1,0 +1,2106 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ESM Research Study</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f1923;--ink2:#2d3f50;--muted:#6b7f8e;--line:#dde4ea;
+  --surface:#f4f7fa;--white:#fff;
+  --accent:#1a56db;--accent2:#0e3fa3;
+  --morning:#e85d2f;--afternoon:#1a56db;
+  --success:#0d7c4e;--warn:#c9820a;--danger:#c0392b;
+  --radius:12px;
+  --shadow:0 2px 16px rgba(15,25,35,.10);
+  --shadow-lg:0 8px 40px rgba(15,25,35,.15);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'DM Serif Display',serif;font-weight:400}
+
+/* PAGES */
+.page{display:none;flex-direction:column;min-height:100vh}
+.page.active{display:flex}
+
+/* TOPBAR */
+.topbar{background:var(--white);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar-brand{font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--ink)}
+.topbar-sub{font-size:.72rem;color:var(--muted);margin-top:1px}
+.topbar-right{display:flex;gap:8px;align-items:center}
+.badge{font-size:.68rem;font-weight:600;padding:3px 9px;border-radius:20px}
+.badge-morning{background:#fff0eb;color:var(--morning)}
+.badge-afternoon{background:#eaf0ff;color:var(--afternoon)}
+.badge-admin{background:#f0f4ff;color:var(--accent2)}
+
+/* LAYOUT */
+.content{flex:1;padding:24px 20px;max-width:540px;margin:0 auto;width:100%}
+.content-wide{flex:1;padding:24px 20px;max-width:960px;margin:0 auto;width:100%}
+
+/* CARDS */
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin-bottom:16px}
+.card-title{font-size:1.05rem;font-weight:600;color:var(--ink);margin-bottom:4px}
+.card-sub{font-size:.82rem;color:var(--muted);margin-bottom:16px}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--ink) 0%,var(--ink2) 100%);color:#fff;padding:48px 20px 40px;text-align:center}
+.hero h1{font-size:2rem;color:#fff;margin-bottom:8px;line-height:1.2}
+.hero p{font-size:.9rem;color:rgba(255,255,255,.7);max-width:320px;margin:0 auto 24px;line-height:1.6}
+
+/* INPUTS */
+.field{margin-bottom:16px}
+.field label{display:block;font-size:.8rem;font-weight:600;color:var(--ink2);margin-bottom:6px;letter-spacing:.03em;text-transform:uppercase}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:8px;font-size:.95rem;font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--white);transition:border-color .2s;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field textarea{resize:vertical;min-height:80px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;border-radius:8px;font-size:.92rem;font-weight:600;font-family:'DM Sans',sans-serif;border:none;cursor:pointer;transition:all .18s;text-decoration:none;width:100%}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 4px 16px rgba(26,86,219,.3)}
+.btn-secondary{background:var(--surface);color:var(--ink2);border:1.5px solid var(--line)}
+.btn-secondary:hover{background:var(--line)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#a93226}
+.btn-success{background:var(--success);color:#fff}
+.btn-ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn-ghost:hover{background:#eaf0ff}
+.btn-sm{padding:7px 14px;font-size:.8rem;width:auto}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none !important}
+.btn-row{display:flex;gap:10px}
+.btn-row .btn{flex:1}
+
+/* PROGRESS */
+.progress-bar{background:var(--line);border-radius:99px;height:8px;overflow:hidden;margin:8px 0}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),#6d9eff);border-radius:99px;transition:width .4s ease}
+
+/* SURVEY */
+.q-block{padding:20px;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px}
+.q-number{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.q-text{font-size:1rem;color:var(--ink);line-height:1.5;margin-bottom:14px;font-weight:500}
+.q-category{display:inline-block;font-size:.68rem;font-weight:600;padding:2px 8px;border-radius:99px;margin-bottom:10px}
+.cat-tp{background:#fff0eb;color:var(--morning)}
+.cat-gc{background:#f0fff4;color:var(--success)}
+.cat-ib{background:#eaf0ff;color:var(--afternoon)}
+.cat-ps{background:#fdf6e3;color:var(--warn)}
+.cat-purple{background:#f3eeff;color:#7c3aed}
+.cat-teal{background:#e6fafa;color:#0f766e}
+.cat-dynamic{background:#f0f0f0;color:#444}
+.likert-row{display:flex;gap:5px}
+.likert-labels{display:flex;justify-content:space-between;margin-bottom:6px}
+.likert-label{font-size:.68rem;color:var(--muted)}
+.likert-btn{flex:1;padding:10px 0;border-radius:8px;border:1.5px solid var(--line);background:var(--white);font-size:.9rem;font-weight:600;color:var(--ink2);cursor:pointer;transition:all .15s;text-align:center;font-family:'DM Sans',sans-serif}
+.likert-btn:hover{border-color:var(--accent);color:var(--accent);background:#f0f4ff}
+.likert-btn.selected{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* SURVEY CARDS */
+.survey-card{background:var(--white);border-radius:var(--radius);padding:20px;margin-bottom:12px;border-left:4px solid var(--line);box-shadow:var(--shadow);cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:space-between}
+.survey-card:hover:not(.done){transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.survey-card.morning{border-left-color:var(--morning)}
+.survey-card.afternoon{border-left-color:var(--afternoon)}
+.survey-card.done{opacity:.6;cursor:default}
+.survey-card-title{font-weight:600;font-size:.95rem;color:var(--ink)}
+.survey-card-sub{font-size:.78rem;color:var(--muted);margin-top:2px}
+.status-pill{font-size:.72rem;font-weight:600;padding:4px 12px;border-radius:99px;white-space:nowrap}
+.status-done{background:#e6f9f1;color:var(--success)}
+.status-pending{background:#fff0eb;color:var(--morning)}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.stat-card{background:var(--white);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.stat-label{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.stat-value{font-size:1.8rem;font-family:'DM Serif Display',serif;color:var(--ink)}
+.stat-value.accent{color:var(--accent)}
+.stat-value.success{color:var(--success)}
+.stat-value.warn{color:var(--warn)}
+
+/* NAV TABS */
+.nav-tabs{display:flex;gap:4px;background:var(--surface);border-radius:10px;padding:4px;margin-bottom:20px}
+.nav-tab{flex:1;padding:9px;border-radius:7px;border:none;background:transparent;font-size:.8rem;font-weight:500;color:var(--muted);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.nav-tab.active{background:var(--white);color:var(--ink);box-shadow:var(--shadow);font-weight:600}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+th{text-align:left;padding:10px 12px;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border-bottom:2px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:middle}
+tr:hover td{background:var(--surface)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:12px 24px;border-radius:99px;font-size:.85rem;font-weight:500;transition:transform .3s ease;z-index:9999;white-space:nowrap;box-shadow:var(--shadow-lg)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.success{background:var(--success)}
+.toast.error{background:var(--danger)}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:16px;padding:28px;max-width:480px;width:100%;box-shadow:var(--shadow-lg);max-height:90vh;overflow-y:auto}
+.modal h2{margin-bottom:6px;font-size:1.3rem}
+.modal-sub{color:var(--muted);font-size:.85rem;margin-bottom:20px}
+
+/* SPINNER */
+.spinner{width:20px;height:20px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+.spinner-dark{border:2.5px solid rgba(26,86,219,.2);border-top-color:var(--accent)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* INFO BANNERS */
+.info-banner{background:#eaf0ff;border:1px solid #c7d8ff;border-radius:10px;padding:14px 16px;font-size:.82rem;color:var(--accent2);margin-bottom:16px;line-height:1.5}
+.warn-banner{background:#fdf6e3;border:1px solid #f0d070;border-radius:10px;padding:14px 16px;font-size:.82rem;color:#7a5a00;margin-bottom:16px;line-height:1.5}
+.success-banner{background:#e6f9f1;border:1px solid #8fdfc0;border-radius:10px;padding:14px 16px;font-size:.82rem;color:#065f3c;margin-bottom:16px;line-height:1.5}
+
+/* SECTION */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--ink)}
+
+/* QUESTION ITEM */
+.q-item{background:var(--white);border:1.5px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:8px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.q-item-text{font-size:.88rem;color:var(--ink);line-height:1.5;flex:1}
+.q-item-actions{display:flex;gap:6px;flex-shrink:0}
+
+/* PARTICIPANT ROW */
+.p-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.p-id{font-weight:600;font-size:.88rem}
+.p-meta{font-size:.75rem;color:var(--muted);margin-top:2px}
+.mini-bar{height:5px;background:var(--line);border-radius:99px;width:70px;display:inline-block;overflow:hidden;vertical-align:middle;margin-left:6px}
+.mini-fill{height:100%;background:var(--success);border-radius:99px}
+
+/* LIVE INDICATOR */
+.live-dot{width:8px;height:8px;background:#22c55e;border-radius:50%;display:inline-block;animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* SETUP STEP */
+.setup-step{display:flex;gap:14px;align-items:flex-start;padding:16px;background:var(--surface);border-radius:10px;margin-bottom:10px}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:.78rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-body{flex:1}
+.step-title{font-weight:600;font-size:.88rem;color:var(--ink);margin-bottom:2px}
+.step-desc{font-size:.8rem;color:var(--muted);line-height:1.5}
+.code-block{font-family:monospace;background:var(--ink);color:#7affb2;padding:12px 14px;border-radius:8px;font-size:.75rem;margin-top:8px;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+
+.day-chip{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;padding:6px 14px;border-radius:99px;font-size:.78rem;font-weight:600}
+
+.cal-day{
+  aspect-ratio:1;border-radius:6px;border:none;cursor:pointer;
+  font-size:.78rem;font-weight:600;font-family:'DM Sans',sans-serif;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .12s;position:relative;
+}
+.cal-day.working{background:#e6f9f1;color:var(--success)}
+.cal-day.working:hover{background:#c8f0e0;transform:scale(1.08)}
+.cal-day.excluded{background:var(--line);color:var(--muted)}
+.cal-day.excluded:hover{background:#cdd5dc;transform:scale(1.08)}
+.cal-day.today{outline:2px solid var(--accent);outline-offset:1px}
+.cal-day.past{opacity:.55}
+.cal-day.sunday{color:#e87d2f}
+.cal-day.empty{background:transparent;cursor:default}
+.cal-day.past-excluded{background:var(--line);color:var(--muted);opacity:.4}
+.cal-hdr{font-size:.72rem;font-weight:700;color:var(--muted);text-align:center;padding:4px 0}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .hero h1{font-size:1.6rem}
+  .content,.content-wide{padding:16px 14px}
+  .nav-tab{font-size:.72rem;padding:8px 4px}
+  .likert-btn{padding:9px 0;font-size:.82rem}
+}
+</style>
+</head>
+<body data-scholarcy-content-script-executed="1">
+
+<!-- ══════════════ LANDING ══════════════ -->
+<div class="page" id="page-landing">
+  <div class="hero">
+    <h1>Research Study</h1>
+    <p>Time Pressure, Psychological Safety &amp; Innovative Behaviour in R&amp;D</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" style="width:auto;background:#fff;color:var(--ink)" onclick="showPage('page-participant-login')">👤 Participant Login</button>
+      <button class="btn btn-ghost" style="width:auto;border-color:rgba(255,255,255,.4);color:#fff" onclick="showPage('page-admin-login')">🔐 Admin Access</button>
+    </div>
+  </div>
+  <div class="content" style="padding-top:32px">
+    <div class="card">
+      <div class="card-title">About This Study</div>
+      <div class="card-sub">45-day Experience Sampling Method (ESM) study</div>
+      <p style="font-size:.88rem;color:var(--muted);line-height:1.6">This study examines how daily time pressure and psychological safety influence innovative behaviour among R&amp;D professionals. You will complete two brief surveys each day — morning and afternoon — taking 2–3 minutes each.</p>
+    </div>
+    <div class="card">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;text-align:center">
+        <div><div style="font-size:1.6rem;font-family:'DM Serif Display',serif;color:var(--accent)">45</div><div style="font-size:.72rem;color:var(--muted)">Days</div></div>
+        <div><div style="font-size:1.6rem;font-family:'DM Serif Display',serif;color:var(--morning)">2×</div><div style="font-size:.72rem;color:var(--muted)">Daily Surveys</div></div>
+        <div><div style="font-size:1.6rem;font-family:'DM Serif Display',serif;color:var(--success)">7pt</div><div style="font-size:.72rem;color:var(--muted)">Likert Scale</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ FIREBASE SETUP ══════════════ -->
+<div class="page active" id="page-firebase-setup">
+  <div class="topbar">
+    <div><div class="topbar-brand">One-Time Setup</div><div class="topbar-sub">Connect Firebase database</div></div>
+    <button class="btn btn-secondary btn-sm" onclick="showPage('page-admin-login')">← Back</button>
+  </div>
+  <div class="content-wide">
+    <div class="card">
+      <h2 style="margin-bottom:6px">Firebase Setup</h2>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:20px">Do this once. After setup, you will download a configured file to redeploy — every device connects automatically with no further setup.</p>
+
+      <div class="setup-step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Create Firebase project &amp; Realtime Database</div>
+          <div class="step-desc">Go to <strong>console.firebase.google.com</strong> → Add project → name it <strong>ESM-Study</strong> → Create. Then: Build → Realtime Database → Create Database → <strong>test mode</strong> → Enable.</div>
+        </div>
+      </div>
+      <div class="setup-step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Set permanent rules (never expire)</div>
+          <div class="step-desc">In Realtime Database → <strong>Rules</strong> tab, replace all content with the rules below and click <strong>Publish</strong>.</div>
+          <div class="code-block" id="firebase-rules-code">{
+  "rules": {
+    "responses":        { ".read": true, ".write": true },
+    "submission_flags": { ".read": true, ".write": true },
+    "participants":     { ".read": true, ".write": true },
+    "questions":        { ".read": true, ".write": true },
+    "constructs":       { ".read": true, ".write": true },
+    "config":           { ".read": true, ".write": true },
+    "ping":             { ".read": true, ".write": true }
+  }
+}</div>
+          <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="copyCode('firebase-rules-code')">📋 Copy Rules</button>
+        </div>
+      </div>
+      <div class="setup-step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">Paste your Database URL and connect</div>
+          <div class="step-desc">Copy the URL shown at the top of your Realtime Database (looks like <code style="font-size:.8rem">https://esm-study-xxxxx-default-rtdb.firebaseio.com</code>) and paste it below.</div>
+          <div class="field" style="margin-top:10px;margin-bottom:8px">
+            <input type="url" id="firebase-url-input" placeholder="https://esm-study-xxxxx-default-rtdb.firebaseio.com" style="font-size:.88rem">
+          </div>
+          <button class="btn btn-primary btn-sm" style="width:auto" onclick="saveFirebaseUrl()" id="btn-save-firebase">Test &amp; Connect</button>
+          <div id="firebase-test-result" style="font-size:.82rem;margin-top:10px"><span style="color:var(--success)">✓ Connected and seeded.</span></div>
+        </div>
+      </div>
+      <div class="setup-step" id="step-download" style="display: flex;">
+        <div class="step-num" style="background:var(--success)">4</div>
+        <div class="step-body">
+          <div class="step-title" style="color:var(--success)">✓ Connected — Download &amp; Redeploy</div>
+          <div class="step-desc">Click below to download a pre-configured version of this app with your Firebase URL already embedded. Drag that file to <strong>netlify.com/drop</strong> to redeploy. Every device will connect automatically from then on — no setup screen ever again.</div>
+          <button class="btn btn-success btn-sm" style="margin-top:10px;width:auto" onclick="downloadConfiguredFile()">⬇ Download Configured App</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PARTICIPANT LOGIN ══════════════ -->
+<div class="page" id="page-participant-login">
+  <div class="topbar">
+    <div><div class="topbar-brand">Research Study</div><div class="topbar-sub">Participant Portal</div></div>
+    <button class="btn btn-secondary btn-sm" onclick="showPage('page-landing')">← Back</button>
+  </div>
+  <div class="content" style="padding-top:40px">
+    <div class="card">
+      <h2 style="margin-bottom:6px">Welcome</h2>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:24px">Enter your Participant ID to access your daily surveys.</p>
+      <div class="field">
+        <label>Participant ID</label>
+        <input type="text" id="p-login-id" placeholder="e.g. P01 or P25" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')participantLogin()">
+      </div>
+      <button class="btn btn-primary" id="btn-p-login" onclick="participantLogin()">Access My Surveys →</button>
+    </div>
+    <div class="info-banner">📋 Your Participant ID was provided by the researcher. Contact <strong>rpotnuru@gitam.edu</strong> for assistance.</div>
+  </div>
+</div>
+
+<!-- ══════════════ PARTICIPANT HOME ══════════════ -->
+<div class="page" id="page-participant-home">
+  <div class="topbar">
+    <div><div class="topbar-brand" id="p-home-name">Participant</div><div class="topbar-sub" id="p-home-date"></div></div>
+    <div class="topbar-right">
+      <span class="day-chip" id="p-day-chip">Day 1</span>
+      <button class="btn btn-secondary btn-sm" onclick="participantLogout()">Exit</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="card" style="margin-top:8px">
+      <div class="card-title">Study Progress</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <span style="font-size:.8rem;color:var(--muted)" id="p-progress-label">Day 1 of 45</span>
+        <span style="font-size:.8rem;font-weight:600;color:var(--accent)" id="p-progress-pct">2%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="p-progress-fill" style="width:2%"></div></div>
+    </div>
+    <!-- Non-working-day notice (hidden on working days) -->
+    <div id="no-survey-banner" style="display:none">
+      <div style="background:#f4f7fa;border:1.5px solid var(--line);border-radius:var(--radius);padding:28px 20px;text-align:center;margin-bottom:12px">
+        <div style="font-size:1.8rem;margin-bottom:8px">🏖️</div>
+        <div style="font-weight:600;font-size:1rem;color:var(--ink);margin-bottom:6px">No survey today</div>
+        <div style="font-size:.85rem;color:var(--muted);line-height:1.6">Today is not a scheduled working day.<br>Please return on the next working day.</div>
+      </div>
+    </div>
+    <!-- Survey cards (shown only on working days) -->
+    <div id="survey-section">
+      <div style="margin-bottom:8px;font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Today's Surveys</div>
+      <div class="survey-card morning" id="card-morning" onclick="startSurvey('morning')">
+        <div>
+          <div class="survey-card-title">☀️ Morning Survey</div>
+          <div class="survey-card-sub">Time Pressure &amp; Goal Clarity · 5 questions</div>
+          <div class="survey-card-sub" style="margin-top:2px">Recommended: 8:00 AM – 10:00 AM</div>
+        </div>
+        <span class="status-pill status-pending" id="status-morning">Pending</span>
+      </div>
+      <div class="survey-card afternoon" id="card-afternoon" onclick="startSurvey('afternoon')">
+        <div>
+          <div class="survey-card-title">🌆 Afternoon Survey</div>
+          <div class="survey-card-sub">Innovative Behaviour &amp; Psychological Safety · 5 questions</div>
+          <div class="survey-card-sub" style="margin-top:2px">Recommended: 4:00 PM – 6:00 PM</div>
+        </div>
+        <span class="status-pill status-pending" id="status-afternoon">Pending</span>
+      </div>
+      <div class="info-banner" style="margin-top:8px">💡 Complete both surveys daily. Each takes 2–3 minutes. Your responses are submitted to the research database in real time.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SURVEY ══════════════ -->
+<div class="page" id="page-survey">
+  <div class="topbar">
+    <div><div class="topbar-brand" id="survey-title">Morning Survey</div><div class="topbar-sub" id="survey-pid"></div></div>
+    <div class="topbar-right">
+      <span class="badge" id="survey-badge">Morning</span>
+      <button class="btn btn-secondary btn-sm" onclick="cancelSurvey()">Exit</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="card" style="margin-top:8px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <span style="font-size:.82rem;font-weight:600;color:var(--muted)">Progress</span>
+        <span style="font-size:.82rem;font-weight:600;color:var(--accent)" id="survey-progress-label">0 / 5</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="survey-progress-fill" style="width:0%"></div></div>
+    </div>
+    <div id="survey-questions-container"></div>
+    <button class="btn btn-primary" id="btn-submit-survey" onclick="submitSurvey()" disabled="" style="margin-top:8px;margin-bottom:32px">Submit Survey</button>
+  </div>
+</div>
+
+<!-- ══════════════ ADMIN LOGIN ══════════════ -->
+<div class="page" id="page-admin-login">
+  <div class="topbar">
+    <div><div class="topbar-brand">Admin Portal</div><div class="topbar-sub">Research Management</div></div>
+    <button class="btn btn-secondary btn-sm" onclick="showPage('page-landing')">← Back</button>
+  </div>
+  <div class="content" style="padding-top:40px">
+    <div class="card">
+      <h2 style="margin-bottom:6px">Admin Login</h2>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:24px">Enter admin password to access the dashboard.</p>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="admin-password" placeholder="Admin password" onkeydown="if(event.key==='Enter')adminLogin()">
+      </div>
+      <button class="btn btn-primary" id="btn-admin-login" onclick="adminLogin()">Access Dashboard →</button>
+    </div>
+    <div class="warn-banner">⚠️ Authorised study administrators only.</div>
+  </div>
+</div>
+
+<!-- ══════════════ ADMIN DASHBOARD ══════════════ -->
+<div class="page" id="page-admin-dashboard">
+  <div class="topbar">
+    <div><div class="topbar-brand">Admin Dashboard</div><div class="topbar-sub">ESM Research Study</div></div>
+    <div class="topbar-right">
+      <span class="live-dot"></span>
+      <span style="font-size:.72rem;color:var(--muted)">Live</span>
+      <span class="badge badge-admin">Admin</span>
+      <button class="btn btn-secondary btn-sm" onclick="adminLogout()">Logout</button>
+    </div>
+  </div>
+  <div class="content-wide">
+    <div class="nav-tabs" id="admin-nav-tabs">
+      <button class="nav-tab active" data-tab="overview" onclick="adminTab('overview')">Overview</button>
+      <button class="nav-tab" data-tab="participants" onclick="adminTab('participants')">Participants</button>
+      <button class="nav-tab" data-tab="questions" onclick="adminTab('questions')">Questions</button>
+      <button class="nav-tab" data-tab="constructs" onclick="adminTab('constructs')">Constructs</button>
+      <button class="nav-tab" data-tab="schedule" onclick="adminTab('schedule')">Schedule</button>
+      <button class="nav-tab" data-tab="export" onclick="adminTab('export')">Export</button>
+      <button class="nav-tab" data-tab="settings" onclick="adminTab('settings')">Settings</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div id="tab-overview" class="admin-tab" style="display: block;">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Participants</div><div class="stat-value accent" id="stat-registered">1</div></div>
+        <div class="stat-card"><div class="stat-label">Total Responses</div><div class="stat-value accent" id="stat-responses">2</div></div>
+        <div class="stat-card"><div class="stat-label">Responded Today</div><div class="stat-value success" id="stat-today">1</div></div>
+        <div class="stat-card"><div class="stat-label">Study Day</div><div class="stat-value" id="stat-day">—</div></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div class="card-title" style="margin-bottom:0">Today's Response Status</div>
+          <span style="font-size:.78rem;color:var(--muted)" id="overview-date">28 May 2026</span>
+        </div>
+        <div id="overview-today-list">
+      <div class="p-row">
+        <div>
+          <div class="p-id">P01 — Participant 1</div>
+          <div class="p-meta">
+            <span style="margin-right:10px">☀️ Morning ✓</span>
+            <span>🌆 Afternoon ✓</span>
+          </div>
+        </div>
+        <span class="status-pill status-done">Complete</span>
+      </div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Database Status</div>
+        <div id="db-status" style="font-size:.85rem;color:var(--muted);margin-top:6px"><span style="color:var(--success)"><span class="live-dot"></span> Connected — real-time sync active</span></div>
+        <button class="btn btn-secondary btn-sm" style="margin-top:12px" onclick="showPage('page-firebase-setup')">⚙️ Configure Firebase</button>
+      </div>
+    </div>
+
+    <!-- PARTICIPANTS -->
+    <div id="tab-participants" class="admin-tab" style="display: none;">
+      <div class="section-header">
+        <div class="section-title">Participants</div>
+        <button class="btn btn-primary btn-sm" onclick="openAddParticipantModal()">+ Add</button>
+      </div>
+      <div class="card">
+        <div id="participants-list">
+      <div class="p-row">
+        <div>
+          <div class="p-id">P01 — Participant 1</div>
+          <div class="p-meta">2 surveys · 2% completion
+            <span class="mini-bar"><span class="mini-fill" style="width:2%"></span></span>
+          </div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="removeParticipant('P01')">Remove</button>
+      </div></div>
+      </div>
+    </div>
+
+    <!-- QUESTIONS -->
+    <div id="tab-questions" class="admin-tab" style="display: none;">
+      <div class="nav-tabs" id="q-nav-tabs">
+        <button class="nav-tab active" data-qtab="morning" onclick="qTab('morning')">☀️ Morning Survey</button>
+        <button class="nav-tab" data-qtab="afternoon" onclick="qTab('afternoon')">🌆 Afternoon Survey</button>
+      </div>
+      <div id="q-morning-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div style="font-size:.82rem;color:var(--muted)">Time Pressure &amp; Goal Clarity</div>
+          <button class="btn btn-primary btn-sm" onclick="openAddQModal('morning')">+ Add Question</button>
+        </div>
+        <div id="q-morning-list">
+      <div class="q-item">
+        <div style="flex:1">
+          <span class="q-category cat-dynamic" style="margin-bottom:6px;display:inline-block">time pressure</span>
+          <div class="q-item-text">1. I feel time pressure in my current tasks today.</div>
+        </div>
+        <div class="q-item-actions">
+          <button class="btn btn-secondary btn-sm" onclick="editQuestion('morning',0)">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteQuestion('morning',0)">✕</button>
+        </div>
+      </div>
+      <div class="q-item">
+        <div style="flex:1">
+          <span class="q-category cat-dynamic" style="margin-bottom:6px;display:inline-block">goal clarity</span>
+          <div class="q-item-text">2. My goals for today are clear and well-defined.</div>
+        </div>
+        <div class="q-item-actions">
+          <button class="btn btn-secondary btn-sm" onclick="editQuestion('morning',1)">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteQuestion('morning',1)">✕</button>
+        </div>
+      </div>
+      <div class="q-item">
+        <div style="flex:1">
+          <span class="q-category cat-dynamic" style="margin-bottom:6px;display:inline-block">time pressure</span>
+          <div class="q-item-text">3. I have enough time to complete my work properly.</div>
+        </div>
+        <div class="q-item-actions">
+          <button class="btn btn-secondary btn-sm" onclick="editQuestion('morning',2)">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteQuestion('morning',2)">✕</button>
+        </div>
+      </div>
+      <div class="q-item">
+        <div style="flex:1">
+          <span class="q-category cat-dynamic" style="margin-bottom:6px;display:inline-block">goal clarity</span>
+          <div class="q-item-text">4. I understand what is expected of me today.</div>
+        </div>
+        <div class="q-item-actions">
+          <button class="btn btn-secondary btn-sm" onclick="editQuestion('morning',3)">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteQuestion('morning',3)">✕</button>
+        </div>
+      </div>
+      <div class="q-item">
+        <div style="flex:1">
+          <span class="q-category cat-dynamic" style="margin-bottom:6px;display:inline-block">time pressure</span>
+          <div class="q-item-text">5. Time constraints are affecting my work quality.</div>
+        </div>
+        <div class="q-item-actions">
+          <button class="btn btn-secondary btn-sm" onclick="editQuestion('morning',4)">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteQuestion('morning',4)">✕</button>
+        </div>
+      </div></div>
+      </div>
+      <div id="q-afternoon-panel" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div style="font-size:.82rem;color:var(--muted)">Innovative Behaviour &amp; Psychological Safety</div>
+          <button class="btn btn-primary btn-sm" onclick="openAddQModal('afternoon')">+ Add Question</button>
+        </div>
+        <div id="q-afternoon-list">
+      <div class="q-item">
+        <div style="flex:1">
+          <span class="q-category cat-dynamic" style="margin-bottom:6px;display:inline-block">innovative behavior</span>
+          <div class="q-item-text">1. I generated new ideas or solutions today.</div>
+        </div>
+        <div class="q-item-actions">
+          <button class="btn btn-secondary btn-sm" onclick="editQuestion('afternoon',0)">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteQuestion('afternoon',0)">✕</button>
+        </div>
+      </div>
+      <div class="q-item">
+        <div style="flex:1">
+          <span class="q-category cat-dynamic" style="margin-bottom:6px;display:inline-block">psychological safety</span>
+          <div class="q-item-text">2. I felt safe to express my opinions at work.</div>
+        </div>
+        <div class="q-item-actions">
+          <button class="btn btn-secondary btn-sm" onclick="editQuestion('afternoon',1)">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteQuestion('afternoon',1)">✕</button>
+        </div>
+      </div>
+      <div class="q-item">
+        <div style="flex:1">
+          <span class="q-category cat-dynamic" style="margin-bottom:6px;display:inline-block">innovative behavior</span>
+          <div class="q-item-text">3. I solved problems creatively today.</div>
+        </div>
+        <div class="q-item-actions">
+          <button class="btn btn-secondary btn-sm" onclick="editQuestion('afternoon',2)">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteQuestion('afternoon',2)">✕</button>
+        </div>
+      </div>
+      <div class="q-item">
+        <div style="flex:1">
+          <span class="q-category cat-dynamic" style="margin-bottom:6px;display:inline-block">psychological safety</span>
+          <div class="q-item-text">4. My team values my contributions.</div>
+        </div>
+        <div class="q-item-actions">
+          <button class="btn btn-secondary btn-sm" onclick="editQuestion('afternoon',3)">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteQuestion('afternoon',3)">✕</button>
+        </div>
+      </div>
+      <div class="q-item">
+        <div style="flex:1">
+          <span class="q-category cat-dynamic" style="margin-bottom:6px;display:inline-block">innovative behavior</span>
+          <div class="q-item-text">5. I attempted new approaches to my work.</div>
+        </div>
+        <div class="q-item-actions">
+          <button class="btn btn-secondary btn-sm" onclick="editQuestion('afternoon',4)">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteQuestion('afternoon',4)">✕</button>
+        </div>
+      </div></div>
+      </div>
+    </div>
+
+    <!-- CONSTRUCTS -->
+    <div id="tab-constructs" class="admin-tab" style="display:none">
+      <div class="section-header">
+        <div class="section-title">Constructs / Categories</div>
+        <button class="btn btn-primary btn-sm" onclick="openAddConstructModal()">+ Add Construct</button>
+      </div>
+      <div class="info-banner" style="margin-bottom:16px">
+        📐 Constructs are the measurement categories assigned to each question (e.g. Time Pressure, Psychological Safety). Editing a construct name here updates it everywhere — in questions, surveys, and the export. Questions assigned to a deleted construct are reassigned to "Uncategorised".
+      </div>
+      <div class="card">
+        <div id="constructs-list"><div style="text-align:center;padding:24px;color:var(--muted);font-size:.85rem">Loading…</div></div>
+      </div>
+    </div>
+
+    <!-- SCHEDULE -->
+    <div id="tab-schedule" class="admin-tab" style="display: none;">
+      <div class="section-header">
+        <div class="section-title">Working Day Schedule</div>
+        <button class="btn btn-primary btn-sm" id="btn-save-schedule" onclick="saveSchedule()">Save Schedule</button>
+      </div>
+      <div class="info-banner">
+        📅 Select the dates on which participants should complete surveys. Sundays are excluded by default. Mark additional holidays or leave days by clicking dates to toggle them off. The study will track exactly <strong>45 working days</strong> per participant — day numbers only advance on active (green) days.
+      </div>
+      <div class="card" style="padding:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn btn-secondary btn-sm" onclick="calNav(-1)">‹</button>
+            <span id="cal-month-label" style="font-weight:600;font-size:.95rem;min-width:140px;text-align:center">July 2026</span>
+            <button class="btn btn-secondary btn-sm" onclick="calNav(1)">›</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-secondary btn-sm" onclick="bulkToggle('all-weekdays')">✓ All Weekdays</button>
+            <button class="btn btn-secondary btn-sm" onclick="bulkToggle('clear-month')">✕ Clear Month</button>
+            <button class="btn btn-secondary btn-sm" onclick="bulkToggle('clear-sundays')">− Remove Sundays</button>
+          </div>
+        </div>
+        <div id="cal-legend" style="display:flex;gap:16px;font-size:.75rem;color:var(--muted);margin-bottom:10px;flex-wrap:wrap">
+          <span><span style="display:inline-block;width:10px;height:10px;background:var(--success);border-radius:3px;margin-right:4px"></span>Working day</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:var(--line);border-radius:3px;margin-right:4px"></span>Excluded (holiday/Sunday)</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#eaf0ff;border:1.5px solid var(--accent);border-radius:3px;margin-right:4px"></span>Today</span>
+        </div>
+        <div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px"><button class="cal-day empty" disabled=""></button><button class="cal-day empty" disabled=""></button><button class="cal-day excluded" title="2026-07-01 — Excluded">1</button><button class="cal-day excluded" title="2026-07-02 — Excluded">2</button><button class="cal-day excluded" title="2026-07-03 — Excluded">3</button><button class="cal-day excluded" title="2026-07-04 — Excluded">4</button><button class="cal-day excluded sunday" title="2026-07-05 (Sunday) — Excluded">5</button><button class="cal-day excluded" title="2026-07-06 — Excluded">6</button><button class="cal-day excluded" title="2026-07-07 — Excluded">7</button><button class="cal-day excluded" title="2026-07-08 — Excluded">8</button><button class="cal-day excluded" title="2026-07-09 — Excluded">9</button><button class="cal-day excluded" title="2026-07-10 — Excluded">10</button><button class="cal-day excluded" title="2026-07-11 — Excluded">11</button><button class="cal-day excluded sunday" title="2026-07-12 (Sunday) — Excluded">12</button><button class="cal-day excluded" title="2026-07-13 — Excluded">13</button><button class="cal-day excluded" title="2026-07-14 — Excluded">14</button><button class="cal-day excluded" title="2026-07-15 — Excluded">15</button><button class="cal-day excluded" title="2026-07-16 — Excluded">16</button><button class="cal-day excluded" title="2026-07-17 — Excluded">17</button><button class="cal-day excluded" title="2026-07-18 — Excluded">18</button><button class="cal-day excluded sunday" title="2026-07-19 (Sunday) — Excluded">19</button><button class="cal-day excluded" title="2026-07-20 — Excluded">20</button><button class="cal-day excluded" title="2026-07-21 — Excluded">21</button><button class="cal-day excluded" title="2026-07-22 — Excluded">22</button><button class="cal-day excluded" title="2026-07-23 — Excluded">23</button><button class="cal-day excluded" title="2026-07-24 — Excluded">24</button><button class="cal-day excluded" title="2026-07-25 — Excluded">25</button><button class="cal-day excluded sunday" title="2026-07-26 (Sunday) — Excluded">26</button><button class="cal-day excluded" title="2026-07-27 — Excluded">27</button><button class="cal-day excluded" title="2026-07-28 — Excluded">28</button><button class="cal-day excluded" title="2026-07-29 — Excluded">29</button><button class="cal-day excluded" title="2026-07-30 — Excluded">30</button><button class="cal-day excluded" title="2026-07-31 — Excluded">31</button></div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px" id="cal-headers"><div class="cal-hdr">Mon</div><div class="cal-hdr">Tue</div><div class="cal-hdr">Wed</div><div class="cal-hdr">Thu</div><div class="cal-hdr">Fri</div><div class="cal-hdr">Sat</div><div class="cal-hdr">Sun</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Schedule Summary</div>
+        <div id="schedule-summary" style="font-size:.85rem;color:var(--muted);margin-top:6px">
+    <strong style="color:var(--warn)">20 working days selected</strong>
+    (0 past · 20 upcoming) ·
+    <span style="color:var(--warn)">⚠ Need 25 more days to reach 45</span>
+  </div>
+        <div id="schedule-working-days" style="margin-top:12px;font-size:.8rem;color:var(--muted);max-height:120px;overflow-y:auto;line-height:1.8"><span style="display:inline-block;margin-right:12px;white-space:nowrap">Mon 8 Jun 2026</span><span style="display:inline-block;margin-right:12px;white-space:nowrap">Tue 9 Jun 2026</span><span style="display:inline-block;margin-right:12px;white-space:nowrap">Wed 10 Jun 2026</span><span style="display:inline-block;margin-right:12px;white-space:nowrap">Thu 11 Jun 2026</span><span style="display:inline-block;margin-right:12px;white-space:nowrap">Fri 12 Jun 2026</span><span style="display:inline-block;margin-right:12px;white-space:nowrap">Sat 13 Jun 2026</span><span style="display:inline-block;margin-right:12px;white-space:nowrap">Mon 15 Jun 2026</span><span style="display:inline-block;margin-right:12px;white-space:nowrap">Tue 16 Jun 2026</span><span style="display:inline-block;margin-right:12px;white-space:nowrap">Wed 17 Jun 2026</span><span style="display:inline-block;margin-right:12px;white-space:nowrap">Thu 18 Jun 2026</span><span style="display:inline-block;margin-right:12px;white-space:nowrap">Fri 19 Jun 2026</span><span style="display:inline-block;margin-right:12px;white-space:nowrap">Sat 20 Jun 2026</span><span style="display:inline-block;margin-right:12px;white-space:nowrap">Mon 22 Jun 2026</span><span style="display:inline-block;margin-right:12px;white-space:nowrap">Tue 23 Jun 2026</span><span style="display:inline-block;margin-right:12px;white-space:nowrap">Wed 24 Jun 2026</span><span style="display:inline-block;margin-right:12px;white-space:nowrap">Thu 25 Jun 2026</span><span style="display:inline-block;margin-right:12px;white-space:nowrap">Fri 26 Jun 2026</span><span style="display:inline-block;margin-right:12px;white-space:nowrap">Sat 27 Jun 2026</span><span style="display:inline-block;margin-right:12px;white-space:nowrap">Mon 29 Jun 2026</span><span style="display:inline-block;margin-right:12px;white-space:nowrap">Tue 30 Jun 2026</span></div>
+      </div>
+    </div>
+
+    <!-- EXPORT -->
+    <div id="tab-export" class="admin-tab" style="display:none">
+      <div class="card">
+        <div class="card-title">Export Survey Data</div>
+        <div class="card-sub">Download all responses from the central database as CSV</div>
+        <div style="margin-bottom:16px;padding:14px;background:var(--surface);border-radius:10px;font-size:.78rem;color:var(--muted);font-family:monospace;line-height:1.8">
+          participant_id, survey_type, date, day_number, q1, q2, q3, q4, q5, score1, score2, timestamp
+        </div>
+        <button class="btn btn-primary" id="btn-export-csv" onclick="exportCSV()">⬇ Download CSV</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Export Summary</div>
+        <div id="export-summary" style="margin-top:8px;font-size:.85rem;color:var(--muted)">Loading…</div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="tab-settings" class="admin-tab" style="display: none;">
+      <div class="card">
+        <div class="card-title">Study Settings</div>
+        <div class="field"><label>Study Start Date</label><input type="date" id="setting-start-date"></div>
+        <div class="field"><label>Study Duration (days)</label><input type="number" id="setting-duration" value="45" min="1" max="120"></div>
+        <div class="field"><label>Change Admin Password</label><input type="password" id="setting-new-password" placeholder="Leave blank to keep current"></div>
+        <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Firebase Database URL</div>
+        <div class="field" style="margin-bottom:8px">
+          <input type="url" id="setting-firebase-url" placeholder="https://esm-study-xxxxx-default-rtdb.firebaseio.com">
+        </div>
+        <div id="setting-db-status" style="font-size:.8rem;color:var(--muted);margin-bottom:12px"><span style="color:var(--warn)">⚠ Saved on this device only. Go to Setup → Download Configured App to make it global.</span></div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" onclick="saveFirebaseFromSettings()">Save URL</button>
+          <button class="btn btn-ghost btn-sm" onclick="testFirebase()">Test Connection</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--danger)">Danger Zone</div>
+        <button class="btn btn-danger btn-sm" onclick="clearAllData()" style="width:auto;margin-top:8px">⚠ Clear All Data</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MODALS ══════════════ -->
+<div class="modal-overlay" id="modal-add-participant">
+  <div class="modal">
+    <h2>Add Participant</h2>
+    <p class="modal-sub">Participants use their ID to login from any device.</p>
+    <div class="field"><label>Participant ID</label><input type="text" id="modal-p-id" placeholder="e.g. P01" oninput="this.value=this.value.toUpperCase()"></div>
+    <div class="field"><label>Name / Label (optional)</label><input type="text" id="modal-p-name" placeholder="e.g. Participant 1"></div>
+    <div class="btn-row" style="margin-top:20px">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-participant')">Cancel</button>
+      <button class="btn btn-primary" onclick="addParticipant()">Add Participant</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-question">
+  <div class="modal">
+    <h2 id="modal-q-title">Add Question</h2>
+    <p class="modal-sub">7-point Likert scale (Strongly Disagree → Strongly Agree)</p>
+    <div class="field"><label>Question Text</label><textarea id="modal-q-text" placeholder="e.g. I felt safe to express my opinions at work today."></textarea></div>
+    <div class="field">
+      <label>Construct / Category</label>
+      <select id="modal-q-category">
+        <option value="time_pressure">Time Pressure</option>
+        <option value="goal_clarity">Goal Clarity</option>
+        <option value="innovative_behavior">Innovative Behaviour</option>
+        <option value="psychological_safety">Psychological Safety</option>
+      </select>
+    </div>
+    <input type="hidden" id="modal-q-survey-type" value="morning">
+    <input type="hidden" id="modal-q-edit-key" value="">
+    <div class="btn-row" style="margin-top:20px">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-question')">Cancel</button>
+      <button class="btn btn-primary" id="modal-q-save-btn" onclick="saveQuestion()">Add Question</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-construct">
+  <div class="modal">
+    <h2 id="modal-c-title">Add Construct</h2>
+    <p class="modal-sub">A construct is a theoretical dimension measured by one or more questions.</p>
+    <div class="field"><label>Construct Name</label><input type="text" id="modal-c-name" placeholder="e.g. Creative Self-Efficacy"></div>
+    <div class="field"><label>Internal Key (no spaces)</label><input type="text" id="modal-c-key" placeholder="e.g. creative_self_efficacy" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'_')"></div>
+    <div class="field">
+      <label>Colour Theme</label>
+      <select id="modal-c-color">
+        <option value="orange">Orange (Time Pressure style)</option>
+        <option value="green">Green (Goal Clarity style)</option>
+        <option value="blue">Blue (Innovative Behaviour style)</option>
+        <option value="yellow">Yellow (Psychological Safety style)</option>
+        <option value="purple">Purple</option>
+        <option value="teal">Teal</option>
+      </select>
+    </div>
+    <div class="field"><label>Survey</label>
+      <select id="modal-c-survey">
+        <option value="morning">Morning</option>
+        <option value="afternoon">Afternoon</option>
+        <option value="both">Both</option>
+      </select>
+    </div>
+    <input type="hidden" id="modal-c-edit-key" value="">
+    <div class="btn-row" style="margin-top:20px">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-construct')">Cancel</button>
+      <button class="btn btn-primary" id="modal-c-save-btn" onclick="saveConstruct()">Add Construct</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast success" id="toast">Firebase connected ✓</div>
+
+<!-- ══════════════ SCRIPTS ══════════════ -->
+<script>
+// ════════════════════════════════════════
+// FIREBASE HELPERS  (no SDK — raw REST API)
+// ════════════════════════════════════════
+let DB_URL = '';
+
+function dbUrl(path){ return `${DB_URL}/${path}.json`; }
+
+async function dbRead(path){
+  if(!DB_URL) return null;
+  try{
+    const r = await fetch(dbUrl(path));
+    if(!r.ok) return null;
+    return await r.json();
+  }catch(e){ return null; }
+}
+
+async function dbWrite(path, data){
+  if(!DB_URL){
+    console.error('dbWrite: DB_URL not set. Path:', path);
+    return false;
+  }
+  try{
+    const r = await fetch(dbUrl(path),{
+      method:'PUT',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(data)
+    });
+    if(!r.ok) console.error('dbWrite failed:', r.status, path);
+    return r.ok;
+  }catch(e){
+    console.error('dbWrite error:', e.message, path);
+    return false;
+  }
+}
+
+async function dbPush(path, data){
+  if(!DB_URL){
+    console.error('dbPush: DB_URL not set. Path:', path);
+    return null;
+  }
+  try{
+    const r = await fetch(dbUrl(path),{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(data)
+    });
+    if(!r.ok){ console.error('dbPush failed:', r.status, path); return null; }
+    const j = await r.json();
+    return j.name;
+  }catch(e){
+    console.error('dbPush error:', e.message, path);
+    return null;
+  }
+}
+
+async function dbDelete(path){
+  if(!DB_URL) return false;
+  try{
+    const r = await fetch(dbUrl(path),{method:'DELETE'});
+    return r.ok;
+  }catch(e){ return false; }
+}
+
+// Server-Sent Events for real-time updates
+// Firebase SSE envelope shape: { path: "/", data: <actual value> }
+let sseConnections = {};
+function dbListen(path, callback){
+  if(!DB_URL) return;
+  const key = path;
+  if(sseConnections[key]){ try{ sseConnections[key].close(); }catch(e){} }
+  try{
+    const sse = new EventSource(`${DB_URL}/${path}.json`);
+    const handle = e => {
+      try{
+        const envelope = JSON.parse(e.data);
+        // Extract actual data from Firebase envelope {path, data}
+        const actual = (envelope && typeof envelope === 'object' && 'data' in envelope)
+          ? envelope.data : envelope;
+        callback(actual);
+      }catch(err){}
+    };
+    sse.addEventListener('put', handle);
+    sse.addEventListener('patch', handle);
+    sse.onerror = () => { setTimeout(()=>dbListen(path,callback), 5000); };
+    sseConnections[key] = sse;
+  }catch(e){}
+}
+
+// ════════════════════════════════════════
+// FIREBASE URL — injected at deploy time.
+// Do NOT edit manually. Use Admin Setup →
+// "Download Configured File" instead.
+// ════════════════════════════════════════
+const FIREBASE_URL_HARDCODED = 'https://esm-study-default-rtdb.firebaseio.com'; // configured
+
+let CFG = {
+  adminPassword: 'Admin@ESM2026',
+  studyStartDate: null,
+  studyDuration: 45,
+  firebaseUrl: ''
+};
+
+function loadCfg(){
+  try{
+    const c = localStorage.getItem('esm_cfg');
+    if(c) Object.assign(CFG, JSON.parse(c));
+    // Hardcoded URL always wins over localStorage —
+    // this ensures all devices use the same database.
+    if(FIREBASE_URL_HARDCODED) CFG.firebaseUrl = FIREBASE_URL_HARDCODED;
+    DB_URL = CFG.firebaseUrl || '';
+  }catch(e){}
+}
+
+function saveCfg(){
+  try{
+    // Never overwrite hardcoded URL with localStorage
+    const toSave = Object.assign({}, CFG);
+    if(FIREBASE_URL_HARDCODED) toSave.firebaseUrl = FIREBASE_URL_HARDCODED;
+    localStorage.setItem('esm_cfg', JSON.stringify(toSave));
+    DB_URL = FIREBASE_URL_HARDCODED || CFG.firebaseUrl || '';
+  }catch(e){}
+}
+
+// Default questions (seeded to DB on first run)
+const DEFAULT_QUESTIONS = {
+  morning:[
+    {text:"I feel time pressure in my current tasks today.", category:"time_pressure"},
+    {text:"My goals for today are clear and well-defined.", category:"goal_clarity"},
+    {text:"I have enough time to complete my work properly.", category:"time_pressure"},
+    {text:"I understand what is expected of me today.", category:"goal_clarity"},
+    {text:"Time constraints are affecting my work quality.", category:"time_pressure"}
+  ],
+  afternoon:[
+    {text:"I generated new ideas or solutions today.", category:"innovative_behavior"},
+    {text:"I felt safe to express my opinions at work.", category:"psychological_safety"},
+    {text:"I solved problems creatively today.", category:"innovative_behavior"},
+    {text:"My team values my contributions.", category:"psychological_safety"},
+    {text:"I attempted new approaches to my work.", category:"innovative_behavior"}
+  ]
+};
+
+// Runtime state (in-memory, refreshed from DB)
+let RT = {
+  participantId: null,
+  participantData: null,
+  surveyType: null,
+  surveyResponses: {},
+  questionsCache: null,
+  participantsCache: null,
+  responsesCache: null,
+  constructsCache: null,
+  adminLoggedIn: false
+};
+
+// ════════════════════════════════════════
+// UTILITIES
+// ════════════════════════════════════════
+function today(){ return new Date().toISOString().split('T')[0]; }
+
+// ════════════════════════════════════════
+// WORKING-DAY SCHEDULE ENGINE
+// workingDays = Set of 'YYYY-MM-DD' strings that are active study days
+// Stored in Firebase under 'config.workingDays'
+// ════════════════════════════════════════
+let workingDays = new Set(); // populated from DB on load
+
+function dateKey(d){
+  // Returns 'YYYY-MM-DD' for a Date object, in LOCAL time
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const dd = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${dd}`;
+}
+
+function isTodayWorkingDay(){
+  if(!workingDays.size) return true; // fallback: allow if schedule not set
+  return workingDays.has(today());
+}
+
+// Count working days from study start up to and including today
+function getDayNumber(startDate){
+  if(!startDate) return 1;
+  if(!workingDays.size){
+    // Fallback to calendar-day count if no schedule set
+    const s = new Date(startDate), n = new Date();
+    const diff = Math.ceil((n-s)/(1000*60*60*24));
+    return Math.max(1, Math.min(diff+1, CFG.studyDuration));
+  }
+  const todayStr = today();
+  const sorted = [...workingDays].sort();
+  // Only count days from start date onwards, up to today
+  const active = sorted.filter(d => d >= startDate && d <= todayStr);
+  return Math.max(1, Math.min(active.length, CFG.studyDuration));
+}
+
+// Returns true if a given YYYY-MM-DD is a scheduled working day
+function isWorkingDay(dateStr){
+  if(!workingDays.size) return true;
+  return workingDays.has(dateStr);
+}
+
+// Load working days from config
+function loadWorkingDaysFromConfig(cfg){
+  if(cfg && cfg.workingDays && Array.isArray(cfg.workingDays)){
+    workingDays = new Set(cfg.workingDays);
+  }
+}
+
+function formatDate(d){ return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}); }
+
+// Default constructs — seeded to DB, fully editable
+const DEFAULT_CONSTRUCTS = {
+  time_pressure:       {key:'time_pressure',       name:'Time Pressure',         color:'orange', survey:'morning'},
+  goal_clarity:        {key:'goal_clarity',         name:'Goal Clarity',          color:'green',  survey:'morning'},
+  innovative_behavior: {key:'innovative_behavior',  name:'Innovative Behaviour',  color:'blue',   survey:'afternoon'},
+  psychological_safety:{key:'psychological_safety', name:'Psychological Safety',  color:'yellow', survey:'afternoon'}
+};
+
+const COLOR_CLASS = {
+  orange:'cat-tp', green:'cat-gc', blue:'cat-ib',
+  yellow:'cat-ps', purple:'cat-purple', teal:'cat-teal'
+};
+
+function getConstructs(){
+  return RT.constructsCache || DEFAULT_CONSTRUCTS;
+}
+
+function getCategoryLabel(key){
+  const c = getConstructs();
+  return (c[key] && c[key].name) ? c[key].name : key.replace(/_/g,' ');
+}
+
+function getCategoryClass(key){
+  const c = getConstructs();
+  if(c[key] && c[key].color) return COLOR_CLASS[c[key].color] || 'cat-dynamic';
+  return 'cat-dynamic';
+}
+
+function buildCategoryOptions(selectedKey=''){
+  const c = getConstructs();
+  return Object.values(c).map(ct =>
+    `<option value="${ct.key}" ${ct.key===selectedKey?'selected':''}>${ct.name}</option>`
+  ).join('');
+}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function toast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show '+type;
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+
+function copyCode(id){
+  const el=document.getElementById(id);
+  navigator.clipboard.writeText(el.textContent).then(()=>toast('Copied ✓','success'));
+}
+
+function setLoading(btnId, loading, label=''){
+  const b=document.getElementById(btnId);
+  if(!b) return;
+  b.disabled=loading;
+  b.innerHTML=loading?`<span class="spinner"></span>`:(label||b.dataset.label||b.textContent);
+  if(label) b.dataset.label=label;
+}
+
+// ════════════════════════════════════════
+// FIREBASE SETUP
+// ════════════════════════════════════════
+async function saveFirebaseUrl(){
+  const url = document.getElementById('firebase-url-input').value.trim().replace(/\/+$/,'');
+  if(!url){ toast('Please enter the Firebase Database URL','error'); return; }
+
+  const resultEl = document.getElementById('firebase-test-result');
+  const btn = document.getElementById('btn-save-firebase');
+  btn.disabled = true;
+  resultEl.innerHTML = '<span class="spinner spinner-dark"></span> Testing connection…';
+
+  // Test connection
+  try{
+    const testUrl = `${url}/ping.json`;
+    const r = await fetch(testUrl, {method:'PUT', headers:{'Content-Type':'application/json'}, body:'"ok"'});
+    if(!r.ok) throw new Error('HTTP ' + r.status + ' — check your Firebase rules are published');
+  }catch(e){
+    resultEl.innerHTML = `<span style="color:var(--danger)">✗ ${e.message}</span>`;
+    btn.disabled = false;
+    return;
+  }
+
+  // Connection good — store and activate
+  CFG.firebaseUrl = url;
+  saveCfg();
+  DB_URL = url;
+
+  // Seed defaults
+  const existingQ = await dbRead('questions');
+  if(!existingQ) await dbWrite('questions', DEFAULT_QUESTIONS);
+  const existingC = await dbRead('constructs');
+  if(!existingC) await dbWrite('constructs', DEFAULT_CONSTRUCTS);
+
+  resultEl.innerHTML = '<span style="color:var(--success)">✓ Connected and seeded.</span>';
+  document.getElementById('step-download').style.display = 'flex';
+  btn.disabled = false;
+  toast('Firebase connected ✓','success');
+}
+
+function downloadConfiguredFile(){
+  const url = (CFG.firebaseUrl || DB_URL || '').trim();
+  if(!url){ toast('No Firebase URL set — connect first.','error'); return; }
+
+  // Reconstruct source from live DOM — works on file://, netlify, any host.
+  // doctype + full HTML serialised from document element.
+  const doctype = '<!DOCTYPE html>\n';
+  let src = doctype + document.documentElement.outerHTML;
+
+  // Inject the Firebase URL into the placeholder constant
+  const placeholder = "const FIREBASE_URL_HARDCODED = ''; // __FIREBASE_URL_PLACEHOLDER__";
+  const injected   = `const FIREBASE_URL_HARDCODED = '${url}'; // configured`;
+
+  if(!src.includes(placeholder)){
+    // Placeholder already replaced (file was already configured) — update the value
+    src = src.replace(
+      /const FIREBASE_URL_HARDCODED = '[^']*'; \/\/ configured/,
+      injected
+    );
+  } else {
+    src = src.replace(placeholder, injected);
+  }
+
+  // Download via data URI — no fetch, no CORS, no sandbox issues
+  const dataUri = 'data:text/html;charset=utf-8,' + encodeURIComponent(src);
+  const a = document.createElement('a');
+  a.href = dataUri;
+  a.download = 'esm-study-configured.html';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => document.body.removeChild(a), 100);
+  toast('✓ Download started — drag the file to netlify.com/drop to deploy', 'success');
+}
+
+// ════════════════════════════════════════
+// PARTICIPANT FLOW
+// ════════════════════════════════════════
+async function participantLogin(){
+  const id = document.getElementById('p-login-id').value.trim().toUpperCase();
+  if(!id){ toast('Please enter your Participant ID','error'); return; }
+  if(!DB_URL){ toast('Study database not configured. Contact rpotnuru@gitam.edu','error'); return; }
+
+  setLoading('btn-p-login', true, 'Verifying…');
+
+  // Fetch participant from DB
+  const p = await dbRead(`participants/${id}`);
+  setLoading('btn-p-login', false, 'Access My Surveys →');
+
+  if(!p){ toast('Participant ID not found. Contact rpotnuru@gitam.edu','error'); return; }
+
+  RT.participantId = id;
+  RT.participantData = p;
+
+  const startDate = p.startDate || CFG.studyStartDate;
+  const dayNum = getDayNumber(startDate);
+  const pct = Math.round((dayNum/CFG.studyDuration)*100);
+
+  document.getElementById('p-home-name').textContent = p.name ? `${id} — ${p.name}` : id;
+  document.getElementById('p-home-date').textContent = formatDate(new Date());
+  document.getElementById('p-day-chip').textContent = `Day ${dayNum}`;
+  document.getElementById('p-progress-label').textContent = `Day ${dayNum} of ${CFG.studyDuration}`;
+  document.getElementById('p-progress-pct').textContent = `${pct}%`;
+  document.getElementById('p-progress-fill').style.width = `${pct}%`;
+
+  // Load schedule (working days) from DB
+  const cfgData = await dbRead('config');
+  if(cfgData){
+    loadWorkingDaysFromConfig(cfgData);
+    if(cfgData.studyStartDate) CFG.studyStartDate = cfgData.studyStartDate;
+    if(cfgData.studyDuration)  CFG.studyDuration  = cfgData.studyDuration;
+  }
+
+  // Check today's submissions from DB
+  const todayStr = today();
+  const mKey = `${id}_morning_${todayStr}`.replace(/\./g,'_');
+  const aKey = `${id}_afternoon_${todayStr}`.replace(/\./g,'_');
+  const [mResp, aResp] = await Promise.all([
+    dbRead(`submission_flags/${mKey}`),
+    dbRead(`submission_flags/${aKey}`)
+  ]);
+
+  updateSurveyCardStatus('morning', !!mResp);
+  updateSurveyCardStatus('afternoon', !!aResp);
+
+  // Show or hide non-working-day notice
+  const isWorking = isTodayWorkingDay();
+  const noSurveyBanner = document.getElementById('no-survey-banner');
+  const surveySection = document.getElementById('survey-section');
+  if(noSurveyBanner && surveySection){
+    noSurveyBanner.style.display = isWorking ? 'none' : 'block';
+    surveySection.style.display  = isWorking ? 'block' : 'none';
+  }
+
+  showPage('page-participant-home');
+}
+
+function updateSurveyCardStatus(type, done){
+  const card=document.getElementById(`card-${type}`);
+  const status=document.getElementById(`status-${type}`);
+  if(done){
+    card.classList.add('done');
+    status.textContent='✓ Done';
+    status.className='status-pill status-done';
+  }else{
+    card.classList.remove('done');
+    status.textContent='Pending';
+    status.className='status-pill status-pending';
+  }
+}
+
+function participantLogout(){
+  RT.participantId=null; RT.participantData=null;
+  document.getElementById('p-login-id').value='';
+  showPage('page-landing');
+}
+
+// ════════════════════════════════════════
+// SURVEY FLOW
+// ════════════════════════════════════════
+async function startSurvey(type){
+  if(!isTodayWorkingDay()){ toast('No survey scheduled for today.','error'); return; }
+  const todayStr=today();
+  const key=`${RT.participantId}_${type}_${todayStr}`.replace(/\./g,'_');
+  const alreadyDone = await dbRead(`submission_flags/${key}`);
+  if(alreadyDone){ toast(`You already completed the ${type} survey today.`,'error'); return; }
+
+  RT.currentSurveyType=type;
+  RT.surveyResponses={};
+
+  // Fetch questions from DB (with cache)
+  let qs;
+  if(RT.questionsCache){ qs=RT.questionsCache[type]||[]; }
+  else{
+    const qData=await dbRead('questions');
+    if(qData){ RT.questionsCache=qData; qs=qData[type]||[]; }
+    else{ qs=DEFAULT_QUESTIONS[type]; }
+  }
+  // Fetch constructs for label rendering
+  if(!RT.constructsCache){
+    const cData=await dbRead('constructs');
+    if(cData) RT.constructsCache=cData;
+  }
+
+  const isMorning=type==='morning';
+  document.getElementById('survey-title').textContent=isMorning?'Morning Survey':'Afternoon Survey';
+  document.getElementById('survey-pid').textContent=`Participant: ${RT.participantId}`;
+  document.getElementById('survey-badge').textContent=isMorning?'Morning':'Afternoon';
+  document.getElementById('survey-badge').className='badge '+(isMorning?'badge-morning':'badge-afternoon');
+
+  // FIX SURVEY-001: Reset submit button
+  const btn=document.getElementById('btn-submit-survey');
+  btn.disabled=true;
+  btn.textContent='Submit Survey';
+
+  renderSurveyQuestions(type, qs);
+  showPage('page-survey');
+}
+
+function renderSurveyQuestions(type, qs){
+  const container=document.getElementById('survey-questions-container');
+  container.innerHTML='';
+  qs.forEach((q,i)=>{
+    const div=document.createElement('div');
+    div.className='q-block';
+    div.innerHTML=`
+      <div class="q-number">Question ${i+1} of ${qs.length}</div>
+      <span class="q-category ${getCategoryClass(q.category)}">${getCategoryLabel(q.category)}</span>
+      <div class="q-text">${q.text}</div>
+      <div class="likert-labels"><span class="likert-label">Strongly Disagree</span><span class="likert-label">Strongly Agree</span></div>
+      <div class="likert-row" id="likert-${i}">
+        ${[1,2,3,4,5,6,7].map(v=>`<button class="likert-btn" onclick="selectLikert(${i},${v},${qs.length})" data-val="${v}">${v}</button>`).join('')}
+      </div>`;
+    container.appendChild(div);
+  });
+  updateSurveyProgress(qs.length);
+}
+
+function selectLikert(qIndex,value,total){
+  RT.surveyResponses[qIndex]=value;
+  const row=document.getElementById(`likert-${qIndex}`);
+  row.querySelectorAll('.likert-btn').forEach(btn=>{
+    btn.classList.toggle('selected', parseInt(btn.dataset.val)===value);
+  });
+  updateSurveyProgress(total);
+}
+
+function updateSurveyProgress(total){
+  const answered=Object.keys(RT.surveyResponses).length;
+  if(!total) total=Object.keys(RT.surveyResponses).length||5;
+  document.getElementById('survey-progress-label').textContent=`${answered} / ${total}`;
+  document.getElementById('survey-progress-fill').style.width=`${(answered/total)*100}%`;
+  document.getElementById('btn-submit-survey').disabled=answered<total;
+}
+
+function cancelSurvey(){
+  RT.surveyResponses={};
+  showPage('page-participant-home');
+}
+
+async function submitSurvey(){
+  const type=RT.currentSurveyType;
+  const qs=RT.questionsCache?RT.questionsCache[type]:DEFAULT_QUESTIONS[type];
+  if(Object.keys(RT.surveyResponses).length<qs.length){ toast('Please answer all questions.','error'); return; }
+
+  const btn=document.getElementById('btn-submit-survey');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spinner"></span> Submitting…';
+
+  const pid=RT.participantId;
+  const p=RT.participantData||{};
+  const startDate=p.startDate||CFG.studyStartDate;
+  const dayNum=getDayNumber(startDate);
+  const todayStr=today();
+  const ts=new Date().toISOString();
+
+  const respObj={
+    participantId:pid, surveyType:type, date:todayStr,
+    dayNumber:dayNum, timestamp:ts,
+    q1:RT.surveyResponses[0]||null, q2:RT.surveyResponses[1]||null,
+    q3:RT.surveyResponses[2]||null, q4:RT.surveyResponses[3]||null,
+    q5:RT.surveyResponses[4]||null, score1:0, score2:0
+  };
+
+  // Calculate construct scores
+  if(type==='morning'){
+    const tp=[respObj.q1,respObj.q3,respObj.q5].filter(Boolean);
+    const gc=[respObj.q2,respObj.q4].filter(Boolean);
+    respObj.score1=tp.length?(tp.reduce((a,b)=>a+b,0)/tp.length).toFixed(2):0;
+    respObj.score2=gc.length?(gc.reduce((a,b)=>a+b,0)/gc.length).toFixed(2):0;
+  }else{
+    const ib=[respObj.q1,respObj.q3,respObj.q5].filter(Boolean);
+    const ps=[respObj.q2,respObj.q4].filter(Boolean);
+    respObj.score1=ib.length?(ib.reduce((a,b)=>a+b,0)/ib.length).toFixed(2):0;
+    respObj.score2=ps.length?(ps.reduce((a,b)=>a+b,0)/ps.length).toFixed(2):0;
+  }
+
+  // Write to Firebase
+  const pushOk = await dbPush('responses', respObj);
+
+  if(!pushOk){
+    // Offline fallback: queue locally
+    try{
+      const q=JSON.parse(localStorage.getItem('esm_offline_queue')||'[]');
+      q.push(respObj);
+      localStorage.setItem('esm_offline_queue', JSON.stringify(q));
+      toast('Saved offline — will sync when connected.','');
+    }catch(e){}
+  }
+
+  // Write submission flag (prevents duplicate on any device)
+  const flagKey=`${pid}_${type}_${todayStr}`.replace(/\./g,'_');
+  await dbWrite(`submission_flags/${flagKey}`, {submittedAt:ts});
+
+  // Update participant start date if not set
+  if(!p.startDate){
+    await dbWrite(`participants/${pid}/startDate`, todayStr);
+  }
+
+  toast('Survey submitted ✓','success');
+  RT.surveyResponses={};
+
+  updateSurveyCardStatus(type, true);
+  showPage('page-participant-home');
+
+  // Retry offline queue
+  retryOfflineQueue();
+}
+
+async function retryOfflineQueue(){
+  if(!DB_URL) return;
+  try{
+    const q=JSON.parse(localStorage.getItem('esm_offline_queue')||'[]');
+    if(!q.length) return;
+    const remaining=[];
+    for(const item of q){
+      const ok=await dbPush('responses',item);
+      if(!ok) remaining.push(item);
+    }
+    localStorage.setItem('esm_offline_queue',JSON.stringify(remaining));
+  }catch(e){}
+}
+
+// ════════════════════════════════════════
+// ADMIN AUTH
+// ════════════════════════════════════════
+async function adminLogin(){
+  const pw=document.getElementById('admin-password').value;
+  if(pw!==CFG.adminPassword){ toast('Incorrect password.','error'); return; }
+  RT.adminLoggedIn=true;
+  document.getElementById('admin-password').value='';
+
+  if(!DB_URL){
+    // Only show setup if no URL is configured anywhere
+    showPage('page-firebase-setup');
+  }else{
+    showPage('page-admin-dashboard');
+    refreshAdminDashboard();
+  }
+}
+
+function adminLogout(){
+  RT.adminLoggedIn=false;
+  // Close SSE connections
+  Object.values(sseConnections).forEach(s=>s.close());
+  sseConnections={};
+  showPage('page-landing');
+}
+
+// ════════════════════════════════════════
+// ADMIN TABS
+// ════════════════════════════════════════
+function adminTab(tab){
+  document.querySelectorAll('.admin-tab').forEach(t=>t.style.display='none');
+  document.getElementById(`tab-${tab}`).style.display='block';
+  document.querySelectorAll('#admin-nav-tabs .nav-tab').forEach(t=>{
+    t.classList.toggle('active', t.dataset.tab===tab);
+  });
+  if(tab==='overview') refreshOverview();
+  if(tab==='participants') renderParticipants();
+  if(tab==='questions') renderQuestions();
+  if(tab==='constructs') renderConstructs();
+  if(tab==='schedule'){ initCalendar(); renderCalendar(); }
+  if(tab==='export') refreshExport();
+  if(tab==='settings') refreshSettings();
+}
+
+function refreshAdminDashboard(){
+  refreshOverview();
+  setupLiveListeners();
+}
+
+// ════════════════════════════════════════
+// REAL-TIME LISTENERS
+// ════════════════════════════════════════
+function setupLiveListeners(){
+  // Listen to responses in real time
+  dbListen('responses', data => {
+    RT.responsesCache = data ? Object.values(data) : [];
+    if(document.getElementById('tab-overview').style.display!=='none') refreshOverview();
+    if(document.getElementById('tab-export').style.display!=='none') refreshExport();
+  });
+
+  // Listen to participants in real time
+  dbListen('participants', data => {
+    RT.participantsCache = data || {};
+    if(document.getElementById('tab-participants').style.display!=='none') renderParticipants();
+    if(document.getElementById('tab-overview').style.display!=='none') refreshOverview();
+  });
+
+  // Listen to questions
+  dbListen('questions', data => {
+    if(data) RT.questionsCache = data;
+    if(document.getElementById('tab-questions').style.display!=='none') renderQuestions();
+  });
+
+  // Listen to constructs
+  dbListen('constructs', data => {
+    if(data) RT.constructsCache = data;
+    if(document.getElementById('tab-constructs') && document.getElementById('tab-constructs').style.display!=='none') renderConstructs();
+  });
+}
+
+// ════════════════════════════════════════
+// OVERVIEW
+// ════════════════════════════════════════
+async function refreshOverview(){
+  document.getElementById('overview-date').textContent=formatDate(new Date());
+
+  // DB status
+  const dbOk=!!DB_URL;
+  document.getElementById('db-status').innerHTML=dbOk
+    ?`<span style="color:var(--success)"><span class="live-dot"></span> Connected — real-time sync active</span>`
+    :`<span style="color:var(--warn)">⚠ Not configured. Click "Configure Firebase" below.</span>`;
+
+  if(!DB_URL){
+    document.getElementById('stat-registered').textContent='—';
+    document.getElementById('stat-responses').textContent='—';
+    document.getElementById('stat-today').textContent='—';
+    document.getElementById('overview-today-list').innerHTML='<div style="text-align:center;padding:24px;color:var(--muted);font-size:.85rem">Configure Firebase to see live data.</div>';
+    return;
+  }
+
+  // Fetch if no cache yet
+  if(!RT.participantsCache) RT.participantsCache = await dbRead('participants') || {};
+  if(!RT.responsesCache){
+    const r = await dbRead('responses');
+    RT.responsesCache = r ? Object.values(r) : [];
+  }
+
+  const participants = RT.participantsCache;
+  const responses = RT.responsesCache;
+  const todayStr = today();
+  const todayResps = responses.filter(r=>r.date===todayStr);
+  const respondedToday = [...new Set(todayResps.map(r=>r.participantId))].length;
+  const pCount = Object.keys(participants).length;
+
+  document.getElementById('stat-registered').textContent = pCount;
+  document.getElementById('stat-responses').textContent = responses.length;
+  document.getElementById('stat-today').textContent = respondedToday;
+  if(CFG.studyStartDate) document.getElementById('stat-day').textContent = getDayNumber(CFG.studyStartDate);
+
+  if(pCount===0){
+    document.getElementById('overview-today-list').innerHTML='<div style="text-align:center;padding:24px;color:var(--muted);font-size:.85rem">No participants registered yet.</div>';
+    return;
+  }
+
+  let html='';
+  Object.entries(participants).forEach(([id,p])=>{
+    const mDone=todayResps.some(r=>r.participantId===id&&r.surveyType==='morning');
+    const aDone=todayResps.some(r=>r.participantId===id&&r.surveyType==='afternoon');
+    const both=mDone&&aDone, partial=mDone||aDone;
+    html+=`
+      <div class="p-row">
+        <div>
+          <div class="p-id">${id}${p.name?' — '+p.name:''}</div>
+          <div class="p-meta">
+            <span style="margin-right:10px">${mDone?'☀️ Morning ✓':'☀️ Morning ○'}</span>
+            <span>${aDone?'🌆 Afternoon ✓':'🌆 Afternoon ○'}</span>
+          </div>
+        </div>
+        ${both
+          ?'<span class="status-pill status-done">Complete</span>'
+          :partial
+          ?'<span class="status-pill" style="background:#fff7e6;color:var(--warn)">Partial</span>'
+          :'<span class="status-pill status-pending">Pending</span>'}
+      </div>`;
+  });
+  document.getElementById('overview-today-list').innerHTML=html;
+}
+
+// ════════════════════════════════════════
+// PARTICIPANTS
+// ════════════════════════════════════════
+async function renderParticipants(){
+  if(!RT.participantsCache) RT.participantsCache = await dbRead('participants') || {};
+  if(!RT.responsesCache){
+    const r = await dbRead('responses');
+    RT.responsesCache = r ? Object.values(r) : [];
+  }
+
+  const participants = RT.participantsCache;
+  const responses = RT.responsesCache;
+  const list = document.getElementById('participants-list');
+
+  if(Object.keys(participants).length===0){
+    list.innerHTML='<div style="text-align:center;padding:24px;color:var(--muted);font-size:.85rem">No participants yet. Use "+ Add" to add participants.</div>';
+    return;
+  }
+
+  let html='';
+  Object.entries(participants).forEach(([id,p])=>{
+    const total=responses.filter(r=>r.participantId===id).length;
+    const expected=CFG.studyDuration*2;
+    const pct=expected>0?Math.round((total/expected)*100):0;
+    html+=`
+      <div class="p-row">
+        <div>
+          <div class="p-id">${id}${p.name?' — '+p.name:''}</div>
+          <div class="p-meta">${total} surveys · ${pct}% completion
+            <span class="mini-bar"><span class="mini-fill" style="width:${pct}%"></span></span>
+          </div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="removeParticipant('${id}')">Remove</button>
+      </div>`;
+  });
+  list.innerHTML=html;
+}
+
+function openAddParticipantModal(){
+  document.getElementById('modal-p-id').value='';
+  document.getElementById('modal-p-name').value='';
+  openModal('modal-add-participant');
+}
+
+async function addParticipant(){
+  const id=document.getElementById('modal-p-id').value.trim().toUpperCase();
+  const name=document.getElementById('modal-p-name').value.trim();
+  if(!id){ toast('Please enter a Participant ID','error'); return; }
+
+  const existing=await dbRead(`participants/${id}`);
+  if(existing){ toast('ID already exists','error'); return; }
+
+  await dbWrite(`participants/${id}`, {id, name, registeredAt:new Date().toISOString()});
+  RT.participantsCache=null; // invalidate cache
+  closeModal('modal-add-participant');
+  renderParticipants();
+  refreshOverview();
+  toast(`Participant ${id} added ✓`,'success');
+}
+
+async function removeParticipant(id){
+  if(!confirm(`Remove participant ${id}? Their responses are kept.`)) return;
+  await dbDelete(`participants/${id}`);
+  RT.participantsCache=null;
+  renderParticipants();
+  refreshOverview();
+  toast('Participant removed','');
+}
+
+// ════════════════════════════════════════
+// QUESTIONS
+// ════════════════════════════════════════
+function qTab(type){
+  document.getElementById('q-morning-panel').style.display=type==='morning'?'block':'none';
+  document.getElementById('q-afternoon-panel').style.display=type==='afternoon'?'block':'none';
+  document.querySelectorAll('#q-nav-tabs .nav-tab').forEach(t=>{
+    t.classList.toggle('active', t.dataset.qtab===type);
+  });
+}
+
+async function renderQuestions(){
+  if(!RT.questionsCache) RT.questionsCache=await dbRead('questions')||DEFAULT_QUESTIONS;
+  ['morning','afternoon'].forEach(type=>{
+    const list=document.getElementById(`q-${type}-list`);
+    if(!list) return;
+    const qs=RT.questionsCache[type]||[];
+    if(qs.length===0){
+      list.innerHTML='<div style="text-align:center;padding:16px;color:var(--muted);font-size:.85rem">No questions. Add one above.</div>';
+      return;
+    }
+    list.innerHTML=qs.map((q,i)=>`
+      <div class="q-item">
+        <div style="flex:1">
+          <span class="q-category ${getCategoryClass(q.category)}" style="margin-bottom:6px;display:inline-block">${getCategoryLabel(q.category)}</span>
+          <div class="q-item-text">${i+1}. ${q.text}</div>
+        </div>
+        <div class="q-item-actions">
+          <button class="btn btn-secondary btn-sm" onclick="editQuestion('${type}',${i})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteQuestion('${type}',${i})">✕</button>
+        </div>
+      </div>`).join('');
+  });
+}
+
+function openAddQModal(type){
+  document.getElementById('modal-q-title').textContent='Add Question';
+  document.getElementById('modal-q-text').value='';
+  const defaultKey = type==='morning'?'time_pressure':'innovative_behavior';
+  document.getElementById('modal-q-category').innerHTML = buildCategoryOptions(defaultKey);
+  document.getElementById('modal-q-survey-type').value=type;
+  document.getElementById('modal-q-edit-key').value='';
+  document.getElementById('modal-q-save-btn').textContent='Add Question';
+  openModal('modal-add-question');
+}
+
+function editQuestion(type,index){
+  const q=(RT.questionsCache||DEFAULT_QUESTIONS)[type][index];
+  document.getElementById('modal-q-title').textContent='Edit Question';
+  document.getElementById('modal-q-text').value=q.text;
+  document.getElementById('modal-q-category').innerHTML = buildCategoryOptions(q.category);
+  document.getElementById('modal-q-survey-type').value=type;
+  document.getElementById('modal-q-edit-key').value=`${type}__${index}`;
+  document.getElementById('modal-q-save-btn').textContent='Save Changes';
+  openModal('modal-add-question');
+}
+
+async function saveQuestion(){
+  const text=document.getElementById('modal-q-text').value.trim();
+  const category=document.getElementById('modal-q-category').value;
+  const type=document.getElementById('modal-q-survey-type').value;
+  const editKey=document.getElementById('modal-q-edit-key').value;
+  if(!text){ toast('Please enter question text','error'); return; }
+
+  const qs=JSON.parse(JSON.stringify(RT.questionsCache||DEFAULT_QUESTIONS));
+  if(editKey){
+    const idx=parseInt(editKey.split('__')[1]);
+    qs[type][idx]={text,category};
+    toast('Question updated ✓','success');
+  }else{
+    qs[type].push({text,category});
+    toast('Question added ✓','success');
+  }
+
+  await dbWrite('questions',qs);
+  RT.questionsCache=qs;
+  closeModal('modal-add-question');
+  renderQuestions();
+}
+
+async function deleteQuestion(type,index){
+  if(!confirm('Delete this question?')) return;
+  const qs=JSON.parse(JSON.stringify(RT.questionsCache||DEFAULT_QUESTIONS));
+  qs[type].splice(index,1);
+  await dbWrite('questions',qs);
+  RT.questionsCache=qs;
+  renderQuestions();
+  toast('Question deleted','');
+}
+
+// ════════════════════════════════════════
+// CONSTRUCTS (CATEGORIES)
+// ════════════════════════════════════════
+async function renderConstructs(){
+  if(!RT.constructsCache) RT.constructsCache = await dbRead('constructs') || DEFAULT_CONSTRUCTS;
+  const constructs = RT.constructsCache;
+  const list = document.getElementById('constructs-list');
+  if(!list) return;
+
+  const entries = Object.values(constructs);
+  if(entries.length === 0){
+    list.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted);font-size:.85rem">No constructs. Add one above.</div>';
+    return;
+  }
+
+  // Count questions per construct
+  const qs = RT.questionsCache || await dbRead('questions') || DEFAULT_QUESTIONS;
+  const allQs = [...(qs.morning||[]), ...(qs.afternoon||[])];
+
+  list.innerHTML = entries.map(c => {
+    const qCount = allQs.filter(q => q.category === c.key).length;
+    const cls = COLOR_CLASS[c.color] || 'cat-dynamic';
+    const surveyLabel = {morning:'Morning',afternoon:'Afternoon',both:'Both'}[c.survey]||c.survey;
+    return `
+      <div class="q-item">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+            <span class="q-category ${cls}" style="display:inline-block;margin-bottom:0">${c.name}</span>
+            <span style="font-size:.72rem;color:var(--muted)">${surveyLabel} survey · ${qCount} question${qCount!==1?'s':''}</span>
+          </div>
+          <div style="font-size:.78rem;color:var(--muted);font-family:monospace">key: ${c.key}</div>
+        </div>
+        <div class="q-item-actions">
+          <button class="btn btn-secondary btn-sm" onclick="editConstruct('${c.key}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteConstruct('${c.key}')">✕</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function openAddConstructModal(){
+  document.getElementById('modal-c-title').textContent = 'Add Construct';
+  document.getElementById('modal-c-name').value = '';
+  document.getElementById('modal-c-key').value = '';
+  document.getElementById('modal-c-color').value = 'blue';
+  document.getElementById('modal-c-survey').value = 'morning';
+  document.getElementById('modal-c-edit-key').value = '';
+  document.getElementById('modal-c-save-btn').textContent = 'Add Construct';
+  openModal('modal-add-construct');
+}
+
+function editConstruct(key){
+  const c = (RT.constructsCache || DEFAULT_CONSTRUCTS)[key];
+  if(!c) return;
+  document.getElementById('modal-c-title').textContent = 'Edit Construct';
+  document.getElementById('modal-c-name').value = c.name;
+  document.getElementById('modal-c-key').value = c.key;
+  document.getElementById('modal-c-key').disabled = true; // key is immutable once set
+  document.getElementById('modal-c-color').value = c.color || 'blue';
+  document.getElementById('modal-c-survey').value = c.survey || 'morning';
+  document.getElementById('modal-c-edit-key').value = key;
+  document.getElementById('modal-c-save-btn').textContent = 'Save Changes';
+  openModal('modal-add-construct');
+}
+
+async function saveConstruct(){
+  const name = document.getElementById('modal-c-name').value.trim();
+  const keyInput = document.getElementById('modal-c-key').value.trim();
+  const color = document.getElementById('modal-c-color').value;
+  const survey = document.getElementById('modal-c-survey').value;
+  const editKey = document.getElementById('modal-c-edit-key').value;
+
+  if(!name){ toast('Please enter a construct name','error'); return; }
+
+  const constructs = JSON.parse(JSON.stringify(RT.constructsCache || DEFAULT_CONSTRUCTS));
+
+  if(editKey){
+    // Edit: update name, color, survey only (key stays same)
+    constructs[editKey].name = name;
+    constructs[editKey].color = color;
+    constructs[editKey].survey = survey;
+    toast('Construct updated ✓','success');
+  } else {
+    // Add new
+    const key = keyInput || name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+    if(!key){ toast('Please enter an internal key','error'); return; }
+    if(constructs[key]){ toast('A construct with this key already exists','error'); return; }
+    constructs[key] = {key, name, color, survey};
+    toast('Construct added ✓','success');
+  }
+
+  // Re-enable key field for next open
+  document.getElementById('modal-c-key').disabled = false;
+
+  await dbWrite('constructs', constructs);
+  RT.constructsCache = constructs;
+  closeModal('modal-add-construct');
+  renderConstructs();
+}
+
+async function deleteConstruct(key){
+  const c = (RT.constructsCache || DEFAULT_CONSTRUCTS)[key];
+  if(!confirm(`Delete construct "${c.name}"? Questions with this category will be reassigned to "uncategorised".`)) return;
+
+  const constructs = JSON.parse(JSON.stringify(RT.constructsCache || DEFAULT_CONSTRUCTS));
+  delete constructs[key];
+  await dbWrite('constructs', constructs);
+  RT.constructsCache = constructs;
+
+  // Reassign questions that used this key
+  const qs = JSON.parse(JSON.stringify(RT.questionsCache || DEFAULT_QUESTIONS));
+  ['morning','afternoon'].forEach(type => {
+    (qs[type]||[]).forEach(q => {
+      if(q.category === key) q.category = 'uncategorised';
+    });
+  });
+  await dbWrite('questions', qs);
+  RT.questionsCache = qs;
+
+  renderConstructs();
+  renderQuestions();
+  toast(`Construct "${c.name}" deleted`,'');
+}
+
+// ════════════════════════════════════════
+// SCHEDULE — CALENDAR UI
+// ════════════════════════════════════════
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth(); // 0-based
+
+function initCalendar(){
+  calYear = new Date().getFullYear();
+  calMonth = new Date().getMonth();
+  // Build day-of-week headers
+  const hdrs = document.getElementById('cal-headers');
+  if(hdrs && !hdrs.children.length){
+    ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(d=>{
+      const el=document.createElement('div');
+      el.className='cal-hdr';
+      el.textContent=d;
+      hdrs.appendChild(el);
+    });
+  }
+}
+
+function calNav(dir){
+  calMonth += dir;
+  if(calMonth < 0){ calMonth=11; calYear--; }
+  if(calMonth > 11){ calMonth=0; calYear++; }
+  renderCalendar();
+}
+
+function renderCalendar(){
+  const grid = document.getElementById('cal-grid');
+  if(!grid) return;
+  grid.innerHTML = '';
+
+  const label = document.getElementById('cal-month-label');
+  const monthName = new Date(calYear, calMonth, 1).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  if(label) label.textContent = monthName;
+
+  // First day of month (0=Sun..6=Sat), convert to Mon-first (0=Mon..6=Sun)
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const offset = (firstDay === 0) ? 6 : firstDay - 1;
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const todayStr = today();
+
+  // Empty cells before month start
+  for(let i=0;i<offset;i++){
+    const el=document.createElement('button');
+    el.className='cal-day empty'; el.disabled=true;
+    grid.appendChild(el);
+  }
+
+  for(let d=1;d<=daysInMonth;d++){
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dow = new Date(calYear, calMonth, d).getDay(); // 0=Sun
+    const isSun = dow===0;
+    const isToday = dateStr===todayStr;
+    const isWorking = workingDays.has(dateStr);
+    const isPast = dateStr < todayStr;
+
+    const el=document.createElement('button');
+    let cls='cal-day';
+    if(isWorking) cls+=' working';
+    else cls+=(isPast?' past-excluded':' excluded');
+    if(isSun) cls+=' sunday';
+    if(isToday) cls+=' today';
+    if(isPast) cls+=' past';
+
+    el.className=cls;
+    el.textContent=d;
+    el.title=dateStr+(isSun?' (Sunday)':'')+(isWorking?' — Working day':' — Excluded');
+    el.onclick=()=>toggleDay(dateStr, el);
+    grid.appendChild(el);
+  }
+
+  renderScheduleSummary();
+}
+
+function toggleDay(dateStr, el){
+  if(workingDays.has(dateStr)){
+    workingDays.delete(dateStr);
+    el.className = el.className.replace('working','excluded');
+  } else {
+    workingDays.add(dateStr);
+    el.className = el.className.replace('excluded','working');
+  }
+  renderScheduleSummary();
+}
+
+function bulkToggle(action){
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  for(let d=1;d<=daysInMonth;d++){
+    const dateStr=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dow=new Date(calYear,calMonth,d).getDay();
+    if(action==='all-weekdays'){
+      if(dow!==0) workingDays.add(dateStr); else workingDays.delete(dateStr);
+    } else if(action==='clear-month'){
+      workingDays.delete(dateStr);
+    } else if(action==='clear-sundays'){
+      if(dow===0) workingDays.delete(dateStr);
+    }
+  }
+  renderCalendar();
+}
+
+function renderScheduleSummary(){
+  const sorted=[...workingDays].sort();
+  const total=sorted.length;
+  const todayStr=today();
+  const past=sorted.filter(d=>d<todayStr).length;
+  const future=sorted.filter(d=>d>=todayStr).length;
+  const el=document.getElementById('schedule-summary');
+  const listEl=document.getElementById('schedule-working-days');
+  if(!el) return;
+
+  if(total===0){
+    el.innerHTML='<span style="color:var(--warn)">No working days selected. Surveys will not be available to participants.</span>';
+    if(listEl) listEl.innerHTML='';
+    return;
+  }
+
+  const statusColor = total>=45?'var(--success)':'var(--warn)';
+  el.innerHTML=`
+    <strong style="color:${statusColor}">${total} working days selected</strong>
+    (${past} past · ${future} upcoming) ·
+    ${total>=45?'<span style="color:var(--success)">✓ Meets 45-day target</span>':'<span style="color:var(--warn)">⚠ Need '+(45-total)+' more days to reach 45</span>'}
+  `;
+  if(listEl){
+    const upcoming=sorted.filter(d=>d>=todayStr).slice(0,30);
+    listEl.innerHTML=upcoming.map(d=>{
+      const dow=new Date(d+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short'});
+      return `<span style="display:inline-block;margin-right:12px;white-space:nowrap">${dow} ${formatDate(d)}</span>`;
+    }).join('')+(sorted.filter(d=>d>=todayStr).length>30?'<span style="color:var(--muted)"> …and more</span>':'');
+  }
+}
+
+async function saveSchedule(){
+  if(!DB_URL){ toast('No Firebase connection','error'); return; }
+  const btn=document.getElementById('btn-save-schedule');
+  btn.disabled=true; btn.textContent='Saving…';
+  const wd=[...workingDays].sort();
+  // Merge with existing config
+  const existing=await dbRead('config')||{};
+  existing.workingDays=wd;
+  if(CFG.studyStartDate) existing.studyStartDate=CFG.studyStartDate;
+  if(CFG.studyDuration) existing.studyDuration=CFG.studyDuration;
+  const ok=await dbWrite('config', existing);
+  btn.disabled=false; btn.textContent='Save Schedule';
+  if(ok){
+    toast(`Schedule saved — ${wd.length} working days ✓`,'success');
+  } else {
+    toast('Save failed — check Firebase connection','error');
+  }
+}
+
+// ════════════════════════════════════════
+// EXPORT — FIX CSV-001 (data URI, no blob)
+// ════════════════════════════════════════
+async function refreshExport(){
+  if(!RT.responsesCache){
+    const r=await dbRead('responses');
+    RT.responsesCache=r?Object.values(r):[];
+  }
+  const responses=RT.responsesCache;
+  const total=responses.length;
+  const pids=[...new Set(responses.map(r=>r.participantId))].length;
+  const dates=[...new Set(responses.map(r=>r.date))].length;
+  document.getElementById('export-summary').innerHTML=total===0
+    ?'No responses collected yet.'
+    :`<strong>${total}</strong> responses from <strong>${pids}</strong> participants across <strong>${dates}</strong> days.`;
+}
+
+async function exportCSV(){
+  const btn=document.getElementById('btn-export-csv');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spinner"></span> Fetching…';
+
+  // Always fetch fresh from DB for export
+  const raw=await dbRead('responses');
+  const responses=raw?Object.values(raw):[];
+
+  btn.disabled=false;
+  btn.textContent='⬇ Download CSV';
+
+  if(responses.length===0){ toast('No data to export yet.','error'); return; }
+
+  const headers=['participant_id','survey_type','date','day_number','q1','q2','q3','q4','q5','score1','score2','timestamp'];
+  const rows=responses.map(r=>
+    [r.participantId,r.surveyType,r.date,r.dayNumber,r.q1,r.q2,r.q3,r.q4,r.q5,r.score1,r.score2,r.timestamp]
+    .map(v=>v===null||v===undefined?'':String(v).includes(',')?`"${v}"`:v)
+    .join(',')
+  );
+  const csv=[headers.join(','),...rows].join('\r\n');
+
+  // FIX: use data URI — works in all environments including sandboxed iframes
+  const dataUri='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  const a=document.createElement('a');
+  a.href=dataUri;
+  a.download=`ESM_Study_Data_${today()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  toast(`CSV downloaded — ${responses.length} responses ✓`,'success');
+}
+
+// ════════════════════════════════════════
+// SETTINGS
+// ════════════════════════════════════════
+function refreshSettings(){
+  document.getElementById('setting-start-date').value=CFG.studyStartDate||'';
+  document.getElementById('setting-duration').value=CFG.studyDuration;
+  // Reload working days from DB when settings opens
+  if(DB_URL) dbRead('config').then(c=>{ if(c) loadWorkingDaysFromConfig(c); });
+  const urlField=document.getElementById('setting-firebase-url');
+  if(FIREBASE_URL_HARDCODED){
+    urlField.value=FIREBASE_URL_HARDCODED;
+    urlField.disabled=true;
+    urlField.title='URL is hardcoded in the file — edit the HTML to change it';
+  }else{
+    urlField.value=CFG.firebaseUrl||'';
+    urlField.disabled=false;
+  }
+  document.getElementById('setting-new-password').value='';
+  updateSettingDbStatus();
+}
+
+function updateSettingDbStatus(){
+  const hardcoded = !!FIREBASE_URL_HARDCODED;
+  let msg = '';
+  if(!DB_URL){
+    msg = '<span style="color:var(--warn)">⚠ Not configured — open Admin → Setup to connect.</span>';
+  } else if(hardcoded){
+    msg = '<span style="color:var(--success)">✓ Global (hardcoded in file) — all devices connect automatically.</span>';
+  } else {
+    msg = '<span style="color:var(--warn)">⚠ Saved on this device only. Go to Setup → Download Configured App to make it global.</span>';
+  }
+  document.getElementById('setting-db-status').innerHTML = msg;
+}
+
+async function saveSettings(){
+  CFG.studyStartDate=document.getElementById('setting-start-date').value||null;
+  CFG.studyDuration=parseInt(document.getElementById('setting-duration').value)||45;
+  const newPw=document.getElementById('setting-new-password').value.trim();
+  if(newPw) CFG.adminPassword=newPw;
+  saveCfg();
+
+  // Also save to DB so all devices see study config
+  if(DB_URL){
+    const wd = workingDays.size ? [...workingDays].sort() : [];
+    await dbWrite('config',{studyStartDate:CFG.studyStartDate,studyDuration:CFG.studyDuration,workingDays:wd});
+  }
+  toast('Settings saved ✓','success');
+}
+
+async function saveFirebaseFromSettings(){
+  const url=document.getElementById('setting-firebase-url').value.trim().replace(/\/+$/,'');
+  CFG.firebaseUrl=url;
+  DB_URL=url;
+  saveCfg();
+  updateSettingDbStatus();
+  if(url){
+    setupLiveListeners();
+    toast('Firebase URL saved ✓','success');
+  }
+}
+
+async function testFirebase(){
+  if(!DB_URL){ toast('No URL configured','error'); return; }
+  try{
+    const r=await fetch(dbUrl('ping'));
+    if(r.ok){ toast('Connection successful ✓','success'); }
+    else{ toast('Connection failed — check URL & rules','error'); }
+  }catch(e){ toast('Connection error: '+e.message,'error'); }
+}
+
+async function clearAllData(){
+  if(!confirm('Delete ALL data from Firebase? This cannot be undone.')) return;
+  if(!confirm('FINAL WARNING: All responses and participants will be permanently deleted. Continue?')) return;
+  await dbDelete('responses');
+  await dbDelete('submission_flags');
+  RT.responsesCache=null;
+  refreshOverview();
+  toast('All data cleared','');
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+loadCfg();
+// Load study config from DB if connected
+if(DB_URL){
+  dbRead('config').then(c=>{
+    if(c){
+      if(c.studyStartDate) CFG.studyStartDate=c.studyStartDate;
+      if(c.studyDuration) CFG.studyDuration=c.studyDuration;
+      loadWorkingDaysFromConfig(c);
+      saveCfg();
+    }
+  });
+  retryOfflineQueue();
+}
+</script>
+
+
+</body></html>
